@@ -1,0 +1,44 @@
+
+
+module tb_mealy_1011;
+
+    reg clk;
+    reg rst;
+    reg x;
+    wire y;
+    mealy_1011_detector uut (
+        .clk(clk),
+        .rst(rst),
+        .x(x),
+        .y(y)
+    );
+
+    always #5 clk = ~clk;
+
+    initial begin
+    $dumpfile("dump.vcd");  
+    $dumpvars(0, tb_mealy_1011);
+        clk = 0;
+        rst = 1;
+        x   = 0;
+
+        // Reset
+        #10 rst = 0;
+
+        // Apply input sequence: 1 0 1 1 0 1 1
+      
+        #10 x = 1;
+        #10 x = 0;
+        #10 x = 1;
+        #10 x = 1;  // detect → y = 1
+        #10 x = 0;
+        #10 x = 1;
+        #10 x = 1;  // detect again (overlap)
+
+        #20 $finish;
+    end
+    initial begin
+        $monitor("Time=%0t | x=%b | y=%b", $time, x, y);
+    end
+
+endmodule

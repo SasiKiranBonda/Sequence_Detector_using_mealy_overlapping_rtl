@@ -1,0 +1,64 @@
+// Code your design here
+module mealy_1011_detector (
+    input clk,
+    input rst,
+    input x,          // input bit
+    output reg y      // output (1 when 1011 detected)
+);
+
+    // State declaration
+    parameter S0 = 2'b00,
+              S1 = 2'b01,
+              S2 = 2'b10,
+              S3 = 2'b11;
+
+    reg [1:0] ps, ns;
+
+    // Present state update
+    always @(posedge clk or posedge rst) begin
+        if (rst)
+            ps <= S0;
+        else
+            ps <= ns;
+    end
+
+    // Next state logic + Mealy output
+    always @(*) begin
+        case (ps)
+            S0: begin
+                if (x == 1) ns = S1;
+                else        ns = S0;
+                y = 0;
+            end
+
+            S1: begin
+                if (x == 1) ns = S1;
+                else        ns = S2;
+                y = 0;
+            end
+
+            S2: begin
+                if (x == 1) ns = S3;
+                else        ns = S0;
+                y = 0;
+            end
+
+            S3: begin
+                if (x == 1) begin
+                    ns = S1;
+                    y = 1;   
+                end
+                else begin
+                    ns = S2;
+                    y = 0;
+                end
+            end
+
+            default: begin
+                ns = S0;
+                y = 0;
+            end
+        endcase
+    end
+
+endmodule
